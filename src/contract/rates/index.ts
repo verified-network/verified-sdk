@@ -13,7 +13,9 @@ enum FUNCTIONS {
   SETDISTRIBUTOR = "setDistributor",
   GETFEETOSETTER = "getFeeToSetter",
   GETCUSTODIAN = "getCustodian",
-  GETDISTRIBUTOR = "getDistributor"
+  GETDISTRIBUTOR = "getDistributor",
+  SETFEEEXEMPT = "setFeeExempt",
+  ISFEEEXEMPT = "isFeeExempt",
 }
 
 export default class Rates extends VerifiedContract {
@@ -103,5 +105,26 @@ export default class Rates extends VerifiedContract {
 
   public async getDistributor(): any {
     return this.callContract(FUNCTIONS.GETDISTRIBUTOR);
+  }
+
+  /*
+    Exempts an account from fees on transfers of Via tokens, or ends its exemption
+  */
+  public async setFeeExempt(
+    account: string,
+    exempt: boolean,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, account);
+    await this.validateInput(DATATYPES.BOOLEAN, exempt);
+    return this.callContract(FUNCTIONS.SETFEEEXEMPT, account, exempt, options);
+  }
+
+  /*
+    Whether an account is exempt from fees on transfers of Via tokens
+  */
+  public async isFeeExempt(account: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, account);
+    return this.callContract(FUNCTIONS.ISFEEEXEMPT, account, options);
   }
 }

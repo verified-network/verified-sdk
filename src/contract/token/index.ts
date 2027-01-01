@@ -18,9 +18,8 @@ enum FUNCTIONS {
   TRANSFER = "transfer",
   APPROVE = "approve",
   ALLOWANCE = "allowance",
-  INCREASEALLOWANCE = "increaseAllowance",
-  DECREASEALLOWANCE = "decreaseAllowance",
   ALLOW = "allow",
+  PURCHASE = "purchase",
 }
 
 export default class Token extends VerifiedContract {
@@ -169,36 +168,6 @@ export default class Token extends VerifiedContract {
     return this.callContract(FUNCTIONS.ALLOWANCE, _owner, _spender, options);
   }
 
-  public async increaseAllowance(
-    _spender: string,
-    _addedValue: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.ADDRESS, _spender);
-    await this.validateInput(DATATYPES.NUMBER, _addedValue);
-    return this.callContract(
-      FUNCTIONS.INCREASEALLOWANCE,
-      _spender,
-      _addedValue,
-      options,
-    );
-  }
-
-  public async decreaseAllowance(
-    _spender: string,
-    _subtractedValue: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.ADDRESS, _spender);
-    await this.validateInput(DATATYPES.NUMBER, _subtractedValue);
-    return this.callContract(
-      FUNCTIONS.DECREASEALLOWANCE,
-      _spender,
-      _subtractedValue,
-      options,
-    );
-  }
-
   public async allow(
     _protocol: string,
     _manager: string,
@@ -213,6 +182,34 @@ export default class Token extends VerifiedContract {
       _protocol,
       _manager,
       _isAllowed,
+      options,
+    );
+  }
+
+  /*
+    Buys bonds from their issuer for amount of currency, paid with cashContract (a Via cash token, or a supported token approved to the bond issuer).
+    Reverts unless at least minUnits bonds are bought and they mature by latestMaturity.
+  */
+  public async purchase(
+    amount: string,
+    currency: string,
+    cashContract: string,
+    minUnits: string,
+    latestMaturity: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.NUMBER, amount);
+    await this.validateInput(DATATYPES.STRING, currency);
+    await this.validateInput(DATATYPES.ADDRESS, cashContract);
+    await this.validateInput(DATATYPES.NUMBER, minUnits);
+    await this.validateInput(DATATYPES.NUMBER, latestMaturity);
+    return this.callContract(
+      FUNCTIONS.PURCHASE,
+      amount,
+      this.sanitiseInput(DATATYPES.BYTE32, currency),
+      cashContract,
+      minUnits,
+      latestMaturity,
       options,
     );
   }

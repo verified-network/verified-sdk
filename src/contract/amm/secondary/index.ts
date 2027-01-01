@@ -16,6 +16,7 @@ enum FUNCTIONS {
   SETSETTLEMENTSTATUS = "setSettlementStatus",
   GETSUBSCRIBERS = "getSubscribers",
   CLOSE = "close",
+  CLEARISSUINGFEE = "clearIssuingFee",
 }
 
 export default class SecondaryIssueManager extends VerifiedContract {
@@ -143,5 +144,23 @@ export default class SecondaryIssueManager extends VerifiedContract {
   public async close(poolId: string, options?: Options): any {
     await this.validateInput(DATATYPES.STRING, poolId);
     return this.callContract(FUNCTIONS.CLOSE, poolId, options);
+  }
+
+  /*
+    Returns the settlement fee for trades of a security for a currency to the default (security's issue manager only)
+  */
+  public async clearIssuingFee(
+    security: string,
+    currency: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, security);
+    await this.validateInput(DATATYPES.ADDRESS, currency);
+    return this.callContract(
+      FUNCTIONS.CLEARISSUINGFEE,
+      security,
+      currency,
+      options,
+    );
   }
 }

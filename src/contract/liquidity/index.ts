@@ -15,7 +15,6 @@ enum FUNCTIONS {
   BUY = "buy",
   GETINVESTORS = "getInvestors",
   GETINVESTMENT = "getInvestment",
-  WITHDRAW = "withdraw",
   ADDMANAGER = "addManager",
   REMOVEMANAGER = "removeManager",
   GETMANAGERS = "getManagers",
@@ -24,7 +23,10 @@ enum FUNCTIONS {
   GETMANAGERPERFORMANCE = "getManagerPerformance",
   PROVIDELIQUIDITY = "provideLiquidity",
   NOTIFYISSUE = "RequestIssue",
-  GETNAV = "getNAVPrice"
+  GETNAV = "getNAVPrice",
+  SETSTALETIME = "setStaleTime",
+  GETSTALETIME = "getStaleTime",
+  STALETIMESET = "StaleTimeSet",
 }
 
 export default class LiquidityContract extends VerifiedContract {
@@ -188,15 +190,6 @@ export default class LiquidityContract extends VerifiedContract {
   }
 
   /**
-        Used by VITTA holder to withdraw staked liquidity for underwriting investments
-        @param  _fromStake    amount of VITTA staked
-     */
-  public async withdraw(_fromStake: string, options?: Options): any {
-    await this.validateInput(DATATYPES.NUMBER, _fromStake);
-    return this.callContract(FUNCTIONS.WITHDRAW, _fromStake, options);
-  }
-
-  /**
    * Adds asset manager to manage liquidity
    * @param _platform address of market making platform (eg Balancer)
    * @param _manager  address of asset manager
@@ -329,5 +322,29 @@ export default class LiquidityContract extends VerifiedContract {
 
   public notifyIssue(callback: any): object {
     this.getEvent(FUNCTIONS.NOTIFYISSUE, callback);
+  }
+
+  /**
+        Sets the maximum age of the price of a supported token from its price feed (owner only)
+        @param  _token  address of supported token
+        @param  _maxAge maximum age in seconds, more than the heartbeat of the token's price feed
+     */
+  public async setStaleTime(
+    _token: string,
+    _maxAge: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, _token);
+    await this.validateInput(DATATYPES.NUMBER, _maxAge);
+    return this.callContract(FUNCTIONS.SETSTALETIME, _token, _maxAge, options);
+  }
+
+  public async getStaleTime(_token: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, _token);
+    return this.callContract(FUNCTIONS.GETSTALETIME, _token, options);
+  }
+
+  public notifyStaleTimeSet(callback: any): object {
+    this.getEvent(FUNCTIONS.STALETIMESET, callback);
   }
 }

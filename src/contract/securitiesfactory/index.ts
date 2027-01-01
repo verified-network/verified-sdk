@@ -7,7 +7,6 @@ import { abi, networks } from "../../abi/securities/SecuritiesFactory.json";
 
 enum FUNCTIONS {
   GETISSUES = "getIssues",
-  SETSIGNER = "setSigner",
   ADDBALANCE = "addBalance",
   ISSUESECURITY = "issueSecurity",
   SECURITIESADDED = "securitiesAdded",
@@ -56,15 +55,6 @@ export default class SecuritiesFactory extends VerifiedContract {
       apiKey,
       isReactNative,
     );
-  }
-
-  /**
-        Sets signer to verify bridge
-        @param  _signer  address of signer that can only be set by owner of bridge
-     */
-  public async setSigner(_signer: string, options?: Options): any {
-    await this.validateInput(DATATYPES.ADDRESS, _signer);
-    return this.callContract(FUNCTIONS.SETSIGNER, _signer, options);
   }
 
   /**

@@ -285,6 +285,25 @@
       "type": "event"
     },
     {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxAge",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "type": "event",
+      "anonymous": false,
+      "name": "StaleTimeSet"
+    },
+    {
       "anonymous": false,
       "inputs": [
         {
@@ -324,6 +343,8 @@
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "PRECISION",
       "outputs": [
         {
@@ -331,13 +352,12 @@
           "name": "",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "STALE_TIME",
       "outputs": [
         {
@@ -345,13 +365,12 @@
           "name": "",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "distribution",
       "outputs": [
         {
@@ -359,13 +378,12 @@
           "name": "",
           "type": "address"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "owner",
       "outputs": [
         {
@@ -373,13 +391,12 @@
           "name": "",
           "type": "address"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "paused",
       "outputs": [
         {
@@ -387,10 +404,7 @@
           "name": "",
           "type": "bool"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
@@ -401,6 +415,8 @@
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "totalAssetsUSD",
       "outputs": [
         {
@@ -408,10 +424,7 @@
           "name": "",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -428,8 +441,20 @@
     },
     {
       "stateMutability": "payable",
-      "type": "receive",
-      "payable": true
+      "type": "receive"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "setOwner",
+      "outputs": []
     },
     {
       "inputs": [
@@ -473,8 +498,47 @@
           "internalType": "address",
           "name": "_token",
           "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_maxAge",
+          "type": "uint256"
         }
       ],
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "setStaleTime",
+      "outputs": []
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_token",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function",
+      "name": "getStaleTime",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_token",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function",
       "name": "checkSupportForToken",
       "outputs": [
         {
@@ -482,16 +546,18 @@
           "name": "",
           "type": "bool"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getSupportedTokens",
       "outputs": [
         {
+          "internalType": "struct ILiquidity.token[]",
+          "name": "",
+          "type": "tuple[]",
           "components": [
             {
               "internalType": "string",
@@ -508,15 +574,9 @@
               "name": "priceFeed",
               "type": "address"
             }
-          ],
-          "internalType": "struct ILiquidity.token[]",
-          "name": "",
-          "type": "tuple[]"
+          ]
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -551,9 +611,14 @@
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getPlatforms",
       "outputs": [
         {
+          "internalType": "struct ILiquidity.platform[]",
+          "name": "",
+          "type": "tuple[]",
           "components": [
             {
               "internalType": "bytes32",
@@ -565,15 +630,9 @@
               "name": "platformAddress",
               "type": "address"
             }
-          ],
-          "internalType": "struct ILiquidity.platform[]",
-          "name": "",
-          "type": "tuple[]"
+          ]
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -619,6 +678,8 @@
           "type": "address"
         }
       ],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getManagers",
       "outputs": [
         {
@@ -626,10 +687,7 @@
           "name": "",
           "type": "address[]"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -651,9 +709,14 @@
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getInvestors",
       "outputs": [
         {
+          "internalType": "struct ILiquidity.provider[]",
+          "name": "",
+          "type": "tuple[]",
           "components": [
             {
               "internalType": "string",
@@ -665,15 +728,9 @@
               "name": "investorAddress",
               "type": "address"
             }
-          ],
-          "internalType": "struct ILiquidity.provider[]",
-          "name": "",
-          "type": "tuple[]"
+          ]
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -688,6 +745,8 @@
           "type": "address"
         }
       ],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getInvestment",
       "outputs": [
         {
@@ -695,10 +754,7 @@
           "name": "",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -759,6 +815,8 @@
           "type": "address"
         }
       ],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getPlatformPerformance",
       "outputs": [
         {
@@ -771,10 +829,7 @@
           "name": "platformCommissionsEarned",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [
@@ -794,6 +849,8 @@
           "type": "address"
         }
       ],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getManagerPerformance",
       "outputs": [
         {
@@ -806,10 +863,7 @@
           "name": "managerCommissionsEarned",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     },
     {
       "inputs": [],
@@ -871,6 +925,8 @@
     },
     {
       "inputs": [],
+      "stateMutability": "view",
+      "type": "function",
       "name": "getNAVPrice",
       "outputs": [
         {
@@ -878,10 +934,7 @@
           "name": "",
           "type": "uint256"
         }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      ]
     }
   ]
 }

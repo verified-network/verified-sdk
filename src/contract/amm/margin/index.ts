@@ -20,6 +20,13 @@ enum FUNCTIONS {
   ONSETTLE = "onSettle",
   WITHDRAW = "withdraw",
   GETPOOL = "getPool",
+  RETURNCOLLATERAL = "returnCollateral",
+  RELEASEMARGIN = "releaseMargin",
+  ISPOSITIONCLOSED = "isPositionClosed",
+  COLLECTOWED = "collectOwed",
+  GETOWED = "getOwed",
+  COLLATERALOWED = "collateralOwed",
+  MARGINRELEASED = "marginReleased",
 }
 
 export default class MarginIssueManager extends VerifiedContract {
@@ -151,7 +158,7 @@ export default class MarginIssueManager extends VerifiedContract {
     await this.validateInput(DATATYPES.STRING, poolId);
     return this.callContract(
       FUNCTIONS.GETCOLLATERAL,
-      this.sanitiseInput(DATATYPES.BYTE32, poolId),
+      poolId,
       currency,
       options,
     );
@@ -174,11 +181,7 @@ export default class MarginIssueManager extends VerifiedContract {
 
   public async getPool(poolId: string, options?: Options): any {
     await this.validateInput(DATATYPES.STRING, poolId);
-    return this.callContract(
-      FUNCTIONS.GETCOLLATERAL,
-      this.sanitiseInput(DATATYPES.BYTE32, poolId),
-      options,
-    );
+    return this.callContract(FUNCTIONS.GETPOOL, poolId, options);
   }
 
   public async onMatch(
@@ -316,5 +319,113 @@ export default class MarginIssueManager extends VerifiedContract {
       amount,
       options,
     );
+  }
+
+  /*
+    Returns collateral sent to the issuer for matched trades to the security's collateral pot (DP only)
+  */
+  public async returnCollateral(
+    currency: string,
+    amount: string,
+    security: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, currency);
+    await this.validateInput(DATATYPES.NUMBER, amount);
+    await this.validateInput(DATATYPES.ADDRESS, security);
+    return this.callContract(
+      FUNCTIONS.RETURNCOLLATERAL,
+      currency,
+      amount,
+      security,
+      options,
+    );
+  }
+
+  /*
+    Closes a settled position and returns its margin to the trader: fromPool of it out of the collateral pot,
+    and the rest owed to the trader by the counterparty (the brokerage holding the position)
+  */
+  public async releaseMargin(
+    orderRef: string,
+    security: string,
+    currency: string,
+    fromPool: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, security);
+    await this.validateInput(DATATYPES.ADDRESS, currency);
+    await this.validateInput(DATATYPES.NUMBER, fromPool);
+    return this.callContract(
+      FUNCTIONS.RELEASEMARGIN,
+      orderRef,
+      security,
+      currency,
+      fromPool,
+      options,
+    );
+  }
+
+  /*
+    Whether a position has been closed and its margin released
+  */
+  public async isPositionClosed(orderRef: string, options?: Options): any {
+    return this.callContract(FUNCTIONS.ISPOSITIONCLOSED, orderRef, options);
+  }
+
+  /*
+    Pays a creditor what a debtor owes it in a currency, as far as the debtor's collateral covers it. Anyone can call it.
+  */
+  public async collectOwed(
+    debtor: string,
+    creditor: string,
+    currency: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, debtor);
+    await this.validateInput(DATATYPES.ADDRESS, creditor);
+    await this.validateInput(DATATYPES.ADDRESS, currency);
+    return this.callContract(
+      FUNCTIONS.COLLECTOWED,
+      debtor,
+      creditor,
+      currency,
+      options,
+    );
+  }
+
+  /*
+    What a debtor owes a creditor in a currency
+  */
+  public async getOwed(
+    debtor: string,
+    creditor: string,
+    currency: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, debtor);
+    await this.validateInput(DATATYPES.ADDRESS, creditor);
+    await this.validateInput(DATATYPES.ADDRESS, currency);
+    return this.callContract(
+      FUNCTIONS.GETOWED,
+      debtor,
+      creditor,
+      currency,
+      options,
+    );
+  }
+
+  /*
+    Watches and notifies event (collateralOwed) emitted when a party can not pay what it owes for a position
+  */
+  public notifyCollateralOwed(callback: any): object {
+    this.getEvent(FUNCTIONS.COLLATERALOWED, callback);
+  }
+
+  /*
+    Watches and notifies event (marginReleased) emitted when a position is closed and its margin returned to the trader
+  */
+  public notifyMarginReleased(callback: any): object {
+    this.getEvent(FUNCTIONS.MARGINRELEASED, callback);
   }
 }

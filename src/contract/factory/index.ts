@@ -12,18 +12,23 @@ enum FUNCTIONS {
   GETTOKENBYNAMETYPE = "getTokenByNameType",
   GETISSUER = "getIssuer",
   GETADDRESSTYPE = "getAddressAndType",
-  GETORACLEURL = "getViaOracleUrl",
   GETPAYOUTURL = "getFiatPayoutUrl",
-  GETORACLES = "getOracles",
-  SETORACLEURL = "setViaOracleUrl",
   SETPAYOUTURL = "setFiatPayoutUrl",
   SETCRYPTODATAURL = "setCryptoDataURL",
-  SETORACLES = "setOracles",
   SUPPORTTOKENS = "supportTokens",
   TOKENCREATED = "TokenCreated",
   SETBONDTERM = "setBondTerm",
   GETBONDTERM = "getBondTerm",
-  SETCLIENT = "setClientAddress"
+  SETCLIENT = "setClientAddress",
+  SETRATEFEED = "setRateFeed",
+  GETRATEFEED = "getRateFeed",
+  LOCKBONDTERM = "lockBondTerm",
+  ISBONDTERMLOCKED = "isBondTermLocked",
+  UPDATESUPPORTEDTOKEN = "updateSupportedToken",
+  REMOVESUPPORTEDTOKEN = "removeSupportedToken",
+  RATEFEEDSET = "RateFeedSet",
+  SUPPORTTOKENUPDATED = "SupportTokenUpdated",
+  SUPPORTTOKENREMOVED = "SupportTokenRemoved",
 }
 
 export default class Factory extends VerifiedContract {
@@ -68,10 +73,6 @@ export default class Factory extends VerifiedContract {
    */
   public async getTokenCount(): any {
     return this.callContract(FUNCTIONS.GETTOKENCOUNT);
-  }
-
-  public async getOracles(): any {
-    return this.callContract(FUNCTIONS.GETORACLES);
   }
 
   /**
@@ -146,18 +147,9 @@ export default class Factory extends VerifiedContract {
     );
   }
 
-  public async setViaOracleUrl(_url: string, options?: Options): any {
-    await this.validateInput(DATATYPES.STRING, _url);
-    return this.callContract(FUNCTIONS.SETORACLEURL, _url, options);
-  }
-
   public async setFiatPayoutUrl(_url: string, options?: Options): any {
     await this.validateInput(DATATYPES.STRING, _url);
     return this.callContract(FUNCTIONS.SETPAYOUTURL, _url, options);
-  }
-
-  public async getViaOracleUrl(options?: Options): any {
-    return this.callContract(FUNCTIONS.GETORACLEURL, options);
   }
 
   public async getFiatPayoutUrl(options?: Options): any {
@@ -180,10 +172,6 @@ export default class Factory extends VerifiedContract {
       this.sanitiseInput(DATATYPES.BYTE32, _toCurrency),
       options,
     );
-  }
-
-  public async setOracles(_oracles: string, options?: Options): any {
-    return this.callContract(FUNCTIONS.SETORACLES, _oracles, options);
   }
 
   public async supportTokens(
@@ -214,5 +202,121 @@ export default class Factory extends VerifiedContract {
   public async getBondTerm(bondToken: string, options?: Options): any {
     await this.validateInput(DATATYPES.ADDRESS, bondToken);
     return this.callContract(FUNCTIONS.GETBONDTERM, bondToken, options);
+  }
+
+  /*
+    Sets the feed for an exchange rate ("er") or interest rate ("ir") between two currencies, whose rate is used for up to maxAge seconds
+    after its last update (0 for the oracle's default). maxAge should be at least the feed's heartbeat.
+  */
+  public async setRateFeed(
+    feed: string,
+    fromCurrency: string,
+    toCurrency: string,
+    rateType: string,
+    maxAge: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, feed);
+    await this.validateInput(DATATYPES.STRING, fromCurrency);
+    await this.validateInput(DATATYPES.STRING, toCurrency);
+    await this.validateInput(DATATYPES.STRING, rateType);
+    await this.validateInput(DATATYPES.NUMBER, maxAge);
+    return this.callContract(
+      FUNCTIONS.SETRATEFEED,
+      feed,
+      this.sanitiseInput(DATATYPES.BYTE32, fromCurrency),
+      this.sanitiseInput(DATATYPES.BYTE32, toCurrency),
+      this.sanitiseInput(DATATYPES.BYTE32, rateType),
+      maxAge,
+      options,
+    );
+  }
+
+  /*
+    Returns the feed for an exchange rate ("er") or interest rate ("ir") between two currencies, and the longest time since its last update for which its rate is used
+  */
+  public async getRateFeed(
+    fromCurrency: string,
+    toCurrency: string,
+    rateType: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.STRING, fromCurrency);
+    await this.validateInput(DATATYPES.STRING, toCurrency);
+    await this.validateInput(DATATYPES.STRING, rateType);
+    return this.callContract(
+      FUNCTIONS.GETRATEFEED,
+      this.sanitiseInput(DATATYPES.BYTE32, fromCurrency),
+      this.sanitiseInput(DATATYPES.BYTE32, toCurrency),
+      this.sanitiseInput(DATATYPES.BYTE32, rateType),
+      options,
+    );
+  }
+
+  /*
+    Fixes the term of a bond token, which is done by the bond contract when it sells bonds
+  */
+  public async lockBondTerm(bondToken: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, bondToken);
+    return this.callContract(FUNCTIONS.LOCKBONDTERM, bondToken, options);
+  }
+
+  /*
+    Whether the term of a bond token is fixed, after which the issuer can not change it
+  */
+  public async isBondTermLocked(bondToken: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, bondToken);
+    return this.callContract(FUNCTIONS.ISBONDTERMLOCKED, bondToken, options);
+  }
+
+  /*
+    Changes the address of a supported token, only to correct it before anything is held in the token
+  */
+  public async updateSupportedToken(
+    currency: string,
+    address: string,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.STRING, currency);
+    await this.validateInput(DATATYPES.ADDRESS, address);
+    return this.callContract(
+      FUNCTIONS.UPDATESUPPORTEDTOKEN,
+      this.sanitiseInput(DATATYPES.BYTE32, currency),
+      address,
+      options,
+    );
+  }
+
+  /*
+    Stops a supported token from being paid in, while what was paid in with it can still be paid out
+  */
+  public async removeSupportedToken(currency: string, options?: Options): any {
+    await this.validateInput(DATATYPES.STRING, currency);
+    return this.callContract(
+      FUNCTIONS.REMOVESUPPORTEDTOKEN,
+      this.sanitiseInput(DATATYPES.BYTE32, currency),
+      options,
+    );
+  }
+
+  /*
+    Watches and notifies event (RateFeedSet) emitted when a rate feed is set
+  */
+  public notifyRateFeedSet(callback: any): object {
+    this.getEvent(FUNCTIONS.RATEFEEDSET, callback);
+  }
+
+  /*
+    Watches and notifies event (SupportTokenUpdated) emitted when the address of a supported token is changed
+  */
+  public notifySupportTokenUpdated(callback: any): object {
+    this.getEvent(FUNCTIONS.SUPPORTTOKENUPDATED, callback);
+  }
+
+  /*
+    Watches and notifies event (SupportTokenRemoved) emitted when a supported token is removed
+  */
+  public notifySupportTokenRemoved(callback: any): object {
+    this.getEvent(FUNCTIONS.SUPPORTTOKENREMOVED, callback);
   }
 }

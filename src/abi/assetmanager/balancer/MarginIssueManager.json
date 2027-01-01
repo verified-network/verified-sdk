@@ -147,6 +147,55 @@
       "anonymous": false,
       "inputs": [
         {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "orderRef",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "debtor",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "creditor",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "security",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "currency",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "owed",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        }
+      ],
+      "name": "collateralOwed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
           "indexed": true,
           "internalType": "address",
           "name": "platform",
@@ -166,6 +215,55 @@
         }
       ],
       "name": "feecollection",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "orderRef",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "trader",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "counterparty",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "currency",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "margin",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "fromPool",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "timestamp",
+          "type": "uint256"
+        }
+      ],
+      "name": "marginReleased",
       "type": "event"
     },
     {
@@ -299,6 +397,7 @@
     {
       "inputs": [],
       "name": "owner",
+      "type": "function",
       "outputs": [
         {
           "internalType": "address",
@@ -306,9 +405,7 @@
           "type": "address"
         }
       ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      "stateMutability": "view"
     },
     {
       "inputs": [],
@@ -385,6 +482,7 @@
         }
       ],
       "name": "getPool",
+      "type": "function",
       "outputs": [
         {
           "internalType": "bool",
@@ -392,9 +490,7 @@
           "type": "bool"
         }
       ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      "stateMutability": "view"
     },
     {
       "inputs": [
@@ -534,6 +630,29 @@
     {
       "inputs": [
         {
+          "internalType": "address",
+          "name": "cashToken",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "security",
+          "type": "address"
+        }
+      ],
+      "name": "returnCollateral",
+      "type": "function",
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "inputs": [
+        {
           "internalType": "bytes32",
           "name": "poolId",
           "type": "bytes32"
@@ -545,6 +664,7 @@
         }
       ],
       "name": "getCollateral",
+      "type": "function",
       "outputs": [
         {
           "internalType": "uint256",
@@ -552,9 +672,7 @@
           "type": "uint256"
         }
       ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      "stateMutability": "view"
     },
     {
       "inputs": [
@@ -570,6 +688,7 @@
         }
       ],
       "name": "getUserCollateral",
+      "type": "function",
       "outputs": [
         {
           "internalType": "int256",
@@ -577,9 +696,7 @@
           "type": "int256"
         }
       ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
+      "stateMutability": "view"
     },
     {
       "inputs": [
@@ -724,6 +841,111 @@
       "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "ref",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "security",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "currency",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "fromPool",
+          "type": "uint256"
+        }
+      ],
+      "name": "releaseMargin",
+      "type": "function",
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "ref",
+          "type": "bytes32"
+        }
+      ],
+      "name": "isPositionClosed",
+      "type": "function",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "debtor",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "creditor",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "currency",
+          "type": "address"
+        }
+      ],
+      "name": "collectOwed",
+      "type": "function",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "debtor",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "creditor",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "currency",
+          "type": "address"
+        }
+      ],
+      "name": "getOwed",
+      "type": "function",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view"
     },
     {
       "inputs": [

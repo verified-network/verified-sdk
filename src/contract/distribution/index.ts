@@ -15,6 +15,9 @@ enum FUNCTIONS {
   SHAREFEE = "shareFee",
   SHARECOLLECTION = "shareCollection",
   REVENUESHARE = "RevenueShare",
+  GETCOLLECTEDFEE = "getCollectedFee",
+  GETRESERVEDFEE = "getReservedFee",
+  INVESTORSHARERESERVED = "InvestorShareReserved",
 }
 
 export default class Distribution extends VerifiedContract {
@@ -168,5 +171,25 @@ export default class Distribution extends VerifiedContract {
 
   public notifyRevenueShare(callback: any): object {
     this.getEvent(FUNCTIONS.REVENUESHARE, callback);
+  }
+
+  /*
+    Returns issuing and trading fees in a token collected from issue managers that are not shared yet
+  */
+  public async getCollectedFee(_token: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, _token);
+    return this.callContract(FUNCTIONS.GETCOLLECTEDFEE, _token, options);
+  }
+
+  /*
+    Returns investors' share of fees in a token kept till the Liquidity contract supports the token
+  */
+  public async getReservedFee(_token: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, _token);
+    return this.callContract(FUNCTIONS.GETRESERVEDFEE, _token, options);
+  }
+
+  public notifyInvestorShareReserved(callback: any): object {
+    this.getEvent(FUNCTIONS.INVESTORSHARERESERVED, callback);
   }
 }

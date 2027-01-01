@@ -16,13 +16,11 @@ enum FUNCTIONS {
   UNFREEZE = "unfreeze",
   FROZEN = "frozen",
   BURN = "burn",
-  BURNALL = "burnAll",
   SCHEDULE = "scheduleSnapshot",
   RESCHEDULE = "rescheduleSnapshot",
   UNSCHEDULE = "unscheduleSnapshot",
   CREATERESOLUTION = "createResolution",
   COUNTVOTES = "countVotes",
-  PAYOUTPRORATA = "payoutProrata",
   PAYOUT = "payout",
   PAUSE = "pause",
   UNPAUSE = "unpause",
@@ -33,6 +31,10 @@ enum FUNCTIONS {
   WITHDRAWNFUNDSOF = "withdrawnFundsOf",
   ACCUMULATIVEFUNDSOF = "accumulativeFundsOf",
   VOTE = "vote",
+  VOTED = "Vote",
+  EXCLUDEFROMFUNDS = "excludeFromFunds",
+  ISEXCLUDEDFROMFUNDS = "isExcludedFromFunds",
+  FUNDSEXCLUSION = "FundsExclusion",
 }
 
 export default class Security extends VerifiedContract {
@@ -174,10 +176,6 @@ export default class Security extends VerifiedContract {
     return this.callContract(FUNCTIONS.BURN, _holder, _amount, options);
   }
 
-  public async burnAll(options?: Options): any {
-    return this.callContract(FUNCTIONS.BURNALL, options);
-  }
-
   public async schedule(_time: string, options?: Options): any {
     await this.validateInput(DATATYPES.NUMBER, _time);
     return this.callContract(FUNCTIONS.SCHEDULE, _time, options);
@@ -219,27 +217,6 @@ export default class Security extends VerifiedContract {
   public async countVotes(_time: string, options?: Options): any {
     await this.validateInput(DATATYPES.NUMBER, _time);
     return this.callContract(FUNCTIONS.COUNTVOTES, _time, options);
-  }
-
-  public async payoutProrata(
-    _time: string,
-    _wallet: string,
-    _token: string,
-    _amount: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.NUMBER, _time);
-    await this.validateInput(DATATYPES.ADDRESS, _wallet);
-    await this.validateInput(DATATYPES.ADDRESS, _token);
-    await this.validateInput(DATATYPES.NUMBER, _amount);
-    return this.callContract(
-      FUNCTIONS.PAYOUTPRORATA,
-      _time,
-      _wallet,
-      _token,
-      _amount,
-      options,
-    );
   }
 
   public async payout(
@@ -325,5 +302,43 @@ export default class Security extends VerifiedContract {
   public async unscheduleSnapshot(_time: string, options?: Options): any {
     await this.validateInput(DATATYPES.NUMBER, _time);
     return this.callContract(FUNCTIONS.UNSCHEDULE, _time, options);
+  }
+
+  /*
+    Watches and notifies event (Vote) emitted when a holder votes on a resolution
+  */
+  public notifyVote(callback: any): object {
+    this.getEvent(FUNCTIONS.VOTED, callback);
+  }
+
+  /*
+    Excludes a holder from, or includes it again in, distributions of funds (issuer or issue manager only).
+    Holders that can not withdraw funds, such as the Balancer Vault, should be excluded before funds are distributed.
+  */
+  public async excludeFromFunds(
+    _holder: string,
+    _excluded: boolean,
+    options?: Options,
+  ): any {
+    await this.validateInput(DATATYPES.ADDRESS, _holder);
+    await this.validateInput(DATATYPES.BOOLEAN, _excluded);
+    return this.callContract(
+      FUNCTIONS.EXCLUDEFROMFUNDS,
+      _holder,
+      _excluded,
+      options,
+    );
+  }
+
+  public async isExcludedFromFunds(_holder: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, _holder);
+    return this.callContract(FUNCTIONS.ISEXCLUDEDFROMFUNDS, _holder, options);
+  }
+
+  /*
+    Watches and notifies event (FundsExclusion) emitted when a holder is excluded from or included in distributions
+  */
+  public notifyFundsExclusion(callback: any): object {
+    this.getEvent(FUNCTIONS.FUNDSEXCLUSION, callback);
   }
 }

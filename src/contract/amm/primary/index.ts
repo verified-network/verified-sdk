@@ -19,7 +19,9 @@ enum FUNCTIONS {
   REJECT = "reject",
   SETTLE = "settle",
   SETISSUINGFEE = "setIssuingFee",
-  RETURNSTAKE = "returnStake"
+  RETURNSTAKE = "returnStake",
+  ISCLOSED = "isClosed",
+  ISSETTLED = "isSettled",
 }
 
 export default class PrimaryIssueManager extends VerifiedContract {
@@ -275,4 +277,28 @@ export default class PrimaryIssueManager extends VerifiedContract {
     return this.callContract(FUNCTIONS.RETURNSTAKE, amount, token, options);
   }
   
+
+  /*
+    Whether a primary issue pool has been closed, after which subscriptions can be accepted or rejected
+  */
+  public async isClosed(poolId: string, options?: Options): any {
+    await this.validateInput(DATATYPES.STRING, poolId);
+    return this.callContract(
+      FUNCTIONS.ISCLOSED,
+      poolId,
+      options,
+    );
+  }
+
+  /*
+    Whether a primary issue pool has been settled
+  */
+  public async isSettled(poolId: string, options?: Options): any {
+    await this.validateInput(DATATYPES.STRING, poolId);
+    return this.callContract(
+      FUNCTIONS.ISSETTLED,
+      poolId,
+      options,
+    );
+  }
 }

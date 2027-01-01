@@ -26,8 +26,8 @@ enum FUNCTIONS {
   APPROVE = "approve",
   ALLOWANCE = "allowance",
   TRANSFERFROM = "transferFrom",
-  INCREASEALLOWANCE = "increaseAllowance",
-  DECREASEALLOWANCE = "decreaseAllowance",
+  ISREPAID = "isRepaid",
+  MATURITY = "maturity",
 }
 
 export default class Bond extends VerifiedContract {
@@ -228,36 +228,6 @@ export default class Bond extends VerifiedContract {
     return this.callContract(FUNCTIONS.ALLOWANCE, _owner, _spender, options);
   }
 
-  public async increaseAllowance(
-    _spender: string,
-    _addedValue: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.ADDRESS, _spender);
-    await this.validateInput(DATATYPES.NUMBER, _addedValue);
-    return this.callContract(
-      FUNCTIONS.INCREASEALLOWANCE,
-      _spender,
-      _addedValue,
-      options,
-    );
-  }
-
-  public async decreaseAllowance(
-    _spender: string,
-    _subtractedValue: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.ADDRESS, _spender);
-    await this.validateInput(DATATYPES.NUMBER, _subtractedValue);
-    return this.callContract(
-      FUNCTIONS.DECREASEALLOWANCE,
-      _spender,
-      _subtractedValue,
-      options,
-    );
-  }
-
   /*
     emits event BondIssued(address indexed _token, address issuer, uint256 issuedAmount, bytes32 collateralCurrency, uint256 collateralValue);
     */
@@ -284,5 +254,21 @@ export default class Bond extends VerifiedContract {
     */
   public notifyBondLiquidation(callback: any): object {
     this.getEvent(FUNCTIONS.LIQUIDATE, callback);
+  }
+
+  /*
+    Whether the issuer of a bond token has repaid it, so that its holders can redeem it
+  */
+  public async isRepaid(bondToken: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, bondToken);
+    return this.callContract(FUNCTIONS.ISREPAID, bondToken, options);
+  }
+
+  /*
+    Time at which a bond token matures, from which it can be repaid by its issuer and redeemed by its holders
+  */
+  public async maturity(bondToken: string, options?: Options): any {
+    await this.validateInput(DATATYPES.ADDRESS, bondToken);
+    return this.callContract(FUNCTIONS.MATURITY, bondToken, options);
   }
 }

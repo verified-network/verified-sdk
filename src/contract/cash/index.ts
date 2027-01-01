@@ -19,8 +19,6 @@ enum FUNCTIONS {
   APPROVE = "approve",
   ALLOWANCE = "allowance",
   TRANSFERFROM = "transferFrom",
-  INCREASEALLOWANCE = "increaseAllowance",
-  DECREASEALLOWANCE = "decreaseAllowance",
   ISSUE = "CashIssued",
   REDEEM = "CashRedeemed",
   TRANSFER = "CashTransfer",
@@ -198,36 +196,6 @@ export default class Cash extends VerifiedContract {
     await this.validateInput(DATATYPES.ADDRESS, _spender);
     await this.validateInput(DATATYPES.ADDRESS, _owner);
     return this.callContract(FUNCTIONS.ALLOWANCE, _owner, _spender, options);
-  }
-
-  public async increaseAllowance(
-    _spender: string,
-    _addedValue: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.ADDRESS, _spender);
-    await this.validateInput(DATATYPES.NUMBER, _addedValue);
-    return this.callContract(
-      FUNCTIONS.INCREASEALLOWANCE,
-      _spender,
-      _addedValue,
-      options,
-    );
-  }
-
-  public async decreaseAllowance(
-    _spender: string,
-    _subtractedValue: string,
-    options?: Options,
-  ): any {
-    await this.validateInput(DATATYPES.ADDRESS, _spender);
-    await this.validateInput(DATATYPES.NUMBER, _subtractedValue);
-    return this.callContract(
-      FUNCTIONS.DECREASEALLOWANCE,
-      _spender,
-      _subtractedValue,
-      options,
-    );
   }
 
   /* 
